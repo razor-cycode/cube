@@ -18,6 +18,24 @@ RUN apt-get update \
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
 ENV PATH="/root/.cargo/bin:${PATH}"
 
+# Fix transitive dependency vulnerabilities via yarn resolutions
+RUN node -e " \
+  const pkg = require('./package.json'); \
+  pkg.resolutions = Object.assign(pkg.resolutions || {}, { \
+    'lodash': '4.17.21', \
+    'axios': '>=1.13.5', \
+    'qs': '>=6.14.1', \
+    'form-data': '>=4.0.4', \
+    'tar': '>=7.5.11', \
+    'fast-xml-parser': '>=5.3.4', \
+    'glob': '>=10.5.0', \
+    'ws': '>=7.5.10', \
+    'basic-ftp': '>=5.2.0', \
+    'minimatch': '>=10.2.3' \
+  }); \
+  require('fs').writeFileSync('./package.json', JSON.stringify(pkg, null, 2)); \
+"
+
 # Full install (dev deps needed for TypeScript compilation + cargo-cp-artifact)
 RUN yarn install --network-timeout 600000
 
@@ -44,10 +62,10 @@ ENV CUBEJS_DOCKER_IMAGE_TAG=cycode
 RUN groupadd cube && useradd -ms /bin/bash -g cube cube \
     && DEBIAN_FRONTEND=noninteractive \
     && apt-get update \
-    && apt-get install --only-upgrade -y linux-libc-dev libpng16-16 libssl3 openssl gpgv libglib2.0-0 libpam-modules libpam-modules-bin libpam-runtime libpam0g \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends libssl3 python3.11 libpython3.11-dev \
     && rm -rf /var/lib/apt/lists/* \
-    && npm install -g npm@11.9.0 \
+    && npm install -g npm@latest \
     && mkdir /cube \
     && chown -R cube:cube /tmp /cube /usr
 
