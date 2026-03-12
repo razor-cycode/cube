@@ -28,6 +28,47 @@ class ClickHouseFilter extends BaseFilter {
     }
     return '?';
   }
+
+  // --- [cycode] ClickHouse array filter operators ---
+  // Enables native hasAny/hasAll filters for ClickHouse Array columns.
+  // See: https://clickhouse.com/docs/en/sql-reference/functions/array-functions#hasany
+
+  private arrayFilterWhere(func: string, column: string): string {
+    const params = this.filterParams();
+    if (params.length === 0) {
+      return BaseFilter.ALWAYS_TRUE;
+    }
+    const placeholders = params.map(p => this.allocateParam(p)).join(', ');
+    return `${func}(arrayMap(x -> toString(x), ${column}), [${placeholders}])`;
+  }
+
+  public hasAnyWhere(column: string): string {
+    return this.arrayFilterWhere('hasAny', column);
+  }
+
+  public hasAllWhere(column: string): string {
+    return this.arrayFilterWhere('hasAll', column);
+  }
+
+  // Map contains/notContains to hasAny/NOT hasAny for array dimensions
+  public containsWhere(column: string): string {
+    if (this.definition().type === 'array') {
+      return this.hasAnyWhere(column);
+    }
+    return super.containsWhere(column);
+  }
+
+  public notContainsWhere(column: string): string {
+    if (this.definition().type === 'array') {
+      const params = this.filterParams();
+      if (params.length === 0) {
+        return BaseFilter.ALWAYS_TRUE;
+      }
+      return `NOT ${this.hasAnyWhere(column)}`;
+    }
+    return super.notContainsWhere(column);
+  }
+  // --- [/cycode] ---
 }
 
 export class ClickHouseQuery extends BaseQuery {

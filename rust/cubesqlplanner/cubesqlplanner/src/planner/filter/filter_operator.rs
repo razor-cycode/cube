@@ -28,6 +28,10 @@ pub enum FilterOperator {
     NotEndsWith,
     EndsWith,
     MeasureFilter,
+    // --- [cycode] ClickHouse array filter operators ---
+    HasAny,
+    HasAll,
+    // --- [/cycode] ---
 }
 
 impl FromStr for FilterOperator {
@@ -59,6 +63,10 @@ impl FromStr for FilterOperator {
             "endswith" => Ok(Self::EndsWith),
             "notendswith" => Ok(Self::NotEndsWith),
             "measurefilter" => Ok(Self::MeasureFilter),
+            // --- [cycode] ClickHouse array filter operators ---
+            "hasany" => Ok(Self::HasAny),
+            "hasall" => Ok(Self::HasAll),
+            // --- [/cycode] ---
 
             _ => Err(CubeError::user(format!("Unknown filter operator {}", s))),
         }
@@ -93,6 +101,10 @@ impl ToString for FilterOperator {
             FilterOperator::NotEndsWith => "notEndsWith",
             FilterOperator::EndsWith => "endsWith",
             FilterOperator::MeasureFilter => "measureFilter",
+            // --- [cycode] ClickHouse array filter operators ---
+            FilterOperator::HasAny => "hasAny",
+            FilterOperator::HasAll => "hasAll",
+            // --- [/cycode] ---
         };
         str.to_string()
     }

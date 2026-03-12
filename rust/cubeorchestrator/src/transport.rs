@@ -66,6 +66,10 @@ pub enum FilterOperator {
     NotEndsWith,
     StartsWith,
     NotStartsWith,
+    // --- [cycode] ClickHouse array filter operators ---
+    HasAny,
+    HasAll,
+    // --- [/cycode] ---
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

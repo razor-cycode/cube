@@ -351,6 +351,12 @@ impl BaseFilter {
                     "Measure filter should be processed separately"
                 )));
             }
+            // [cycode] ClickHouse array filter operators — handled by JS adapter, not Rust planner
+            FilterOperator::HasAny | FilterOperator::HasAll => {
+                return Err(CubeError::internal(format!(
+                    "hasAny/hasAll filters are not supported in the Rust SQL planner"
+                )));
+            }
         };
         Ok(res)
     }

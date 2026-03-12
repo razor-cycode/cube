@@ -139,6 +139,10 @@ const operators = [
   'afterDate',
   'afterOrOnDate',
   'measureFilter',
+  // --- [cycode] ClickHouse array filter operators ---
+  'hasAny',
+  'hasAll',
+  // --- [/cycode] ---
 ];
 
 const oneFilter = Joi.object().keys({

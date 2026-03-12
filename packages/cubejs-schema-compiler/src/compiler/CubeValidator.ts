@@ -260,7 +260,8 @@ const dimensionNumericFormatSchema = Joi.alternatives([
 
 const BaseDimensionWithoutSubQuery = {
   aliases: Joi.array().items(Joi.string()),
-  type: Joi.any().valid('string', 'number', 'boolean', 'time', 'geo').required(),
+  // [cycode] Added 'array' type for ClickHouse Array column support (hasAny/hasAll filters)
+  type: Joi.any().valid('string', 'number', 'boolean', 'time', 'geo', 'array').required(),
   fieldType: Joi.any().valid('string'),
   valuesAsSegments: Joi.boolean().strict(),
   primaryKey: Joi.boolean().strict(),

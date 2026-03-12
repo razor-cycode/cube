@@ -1,0 +1,19 @@
+include:
+  - project: 'cycodehq/devops-team/pipelines'
+    file:
+      - helpers/common.yaml
+      - build_process/build-multi-3rd-party-services.yaml
+
+variables:
+  multi_image_tag: "true"
+
+build-docker-image:
+  extends: .BuildMultiDockerfile3rdParty
+  variables:
+    CONTAINER_NAME: "cycode-cubejs"
+    CONTAINER_TAG: "$CI_COMMIT_REF_SLUG-$CI_COMMIT_SHORT_SHA"
+    DOCKERFILE_LOCATION: "packages/cubejs-docker/cycode.Dockerfile"
+    BUILD_CONTEXT: "."
+
+stages:
+  - build
