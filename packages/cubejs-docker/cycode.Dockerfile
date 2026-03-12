@@ -42,6 +42,15 @@ RUN yarn install --network-timeout 600000
 # Build TypeScript sources
 RUN yarn tsc
 
+# Fix Rust dependency vulnerabilities before building native binary
+RUN cd rust/cubesql && cargo update quinn-proto \
+    && cd /cube/rust/cubestore \
+    && cargo update quinn-proto \
+    && cargo update crossbeam-channel@0.3.9 \
+    && cargo update crossbeam-utils@0.6.6 \
+    && cargo update crossbeam-utils@0.7.2 \
+    && cargo update lru@0.6.6
+
 # Rebuild native binary from source with hasAny/hasAll filter operators
 RUN cd packages/cubejs-backend-native && npm run native:build-release
 
@@ -50,6 +59,8 @@ RUN yarn install --prod --network-timeout 600000 \
     && rm -rf /cube/node_modules/duckdb/src \
     && rm -rf /cube/target \
     && rm -rf /root/.cargo \
+    && rm -rf /cube/rust \
+    && find /cube -name "*.jar" -delete \
     && yarn cache clean
 
 FROM node:22.20.0-bookworm-slim
