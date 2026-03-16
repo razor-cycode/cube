@@ -57,7 +57,7 @@ RUN cd rust/cubesql && cargo update quinn-proto \
 RUN cd packages/cubejs-backend-native && npm run native:build-release
 
 # Preserve cubestore binary before prod reinstall (it may get removed as a workspace dep)
-RUN cp -r /cube/node_modules/@cubejs-backend/cubestore /tmp/cubestore-backup 2>/dev/null || true
+RUN cp -rL /cube/node_modules/@cubejs-backend/cubestore /tmp/cubestore-backup 2>/dev/null || true
 
 # Reinstall prod-only to drop dev dependencies, then clean
 RUN yarn install --prod --network-timeout 600000 \
