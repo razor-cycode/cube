@@ -31,7 +31,9 @@ RUN node -e " \
     'glob': '>=10.5.0', \
     'ws': '>=7.5.10', \
     'basic-ftp': '>=5.2.0', \
-    'minimatch': '>=10.2.3' \
+    'minimatch': '>=10.2.3', \
+    'flatted': '>=3.4.0', \
+    'undici': '>=6.24.0' \
   }); \
   require('fs').writeFileSync('./package.json', JSON.stringify(pkg, null, 2)); \
 "
