@@ -61,9 +61,8 @@ RUN cp -r /cube/node_modules/@cubejs-backend/cubestore /tmp/cubestore-backup 2>/
 
 # Reinstall prod-only to drop dev dependencies, then clean
 RUN yarn install --prod --network-timeout 600000 \
-    && if [ ! -d /cube/node_modules/@cubejs-backend/cubestore ]; then \
-         cp -r /tmp/cubestore-backup /cube/node_modules/@cubejs-backend/cubestore; \
-       fi \
+    && rm -rf /cube/node_modules/@cubejs-backend/cubestore \
+    && cp -r /tmp/cubestore-backup /cube/node_modules/@cubejs-backend/cubestore \
     && rm -rf /tmp/cubestore-backup \
     && rm -rf /cube/node_modules/duckdb/src \
     && rm -rf /cube/target \
